@@ -1,3 +1,4 @@
+import { isSearchableQuery, requiresGeniosMatch } from './genios_match.js'
 import { ArticleInfo, SiteSourceParams, Sources } from './types.js'
 
 const sources: Sources = {
@@ -63,10 +64,15 @@ const sources: Sources = {
         { message: 'Artikel wird gesucht...' },
         {
           url: (articleInfo: ArticleInfo, sourceParams: SiteSourceParams) => {
+            if (!isSearchableQuery(articleInfo.query)) {
+              throw new Error(
+                'Suchanfrage leer oder zu kurz (mindestens 2 sinnvolle Wörter erforderlich)',
+              )
+            }
             const params = [
               `requestText=${encodeURIComponent(articleInfo.query)}`,
               'size=10',
-              'sort=BY_DATE',
+              `sort=${requiresGeniosMatch(articleInfo) ? 'BY_RELEVANCE' : 'BY_DATE'}`,
               'order=desc',
               'resultListType=DEFAULT',
               'view=list',
@@ -92,7 +98,15 @@ const sources: Sources = {
           failure: 'Artikel nicht gefunden',
         },
         {
-          href: '.article__text__panelBody__details.js_open_full_document_modal',
+          selectBestMatch: {
+            linkSelector:
+              '.article__text__panelBody__details.js_open_full_document_modal',
+            cardSelector: '.article__text',
+            titleSelector: '.article__text__title',
+            supertitleSelector: '.article__text__supertitle',
+            previewSelector: '.article__text__text',
+            failure: 'Kein passender Artikel bei Genios gefunden',
+          },
         },
       ],
       [
