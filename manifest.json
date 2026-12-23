@@ -124,7 +124,8 @@
         "https://www.luzernerzeitung.ch/*",
         "https://www.zugerzeitung.ch/*",
         "https://www.zofingertagblatt.ch/*",
-        "https://www.augsburger-allgemeine.de/*"
+        "https://www.augsburger-allgemeine.de/*",
+        "https://www.echo-online.de/*"
       ],
       "js": [
         "build/content.js"
