@@ -1,5 +1,10 @@
 # BibBot
 
+> **Fork:** Dies ist ein Fork von [stefanw/bibbot](https://github.com/stefanw/bibbot) mit dem Login für die hessischen Bibliotheken
+> ([PR 761](https://github.com/stefanw/bibbot/pull/761)) und noch nicht übernommenen Korrekturen anderer Nutzer
+> (stefanw/bibbot PRs 742, 752, 753, 755, 756, 757, 758). Fertige Pakete liegen unter
+> [Releases](https://github.com/currywurst84/bibbot/releases).
+
 [Official website](https://stefanw.github.io/bibbot/)
 
 ## Development
