@@ -8,7 +8,7 @@ export const SUCCESS_MESSAGE = 'success'
 export const FAILED_MESSAGE = 'failed'
 export const ABORT_MESSAGE = 'abort'
 export const STATUS_MESSAGE = 'status'
-export const DEFAULT_PROVIDER = 'voebb.de'
+export const DEFAULT_PROVIDER = 'login.ebibliotheken-hessen.de'
 
 export const storageDefaults: StorageItems = {
   installDate: null,

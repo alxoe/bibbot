@@ -1107,8 +1107,11 @@ const sites: Sites = {
     },
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'WAZ',
-      sourceNames: ['Westdeutsche Allgemeine Zeitung'],
+      dbShortcut: 'WAZ,WAZO',
+      sourceNames: [
+        'Westdeutsche Allgemeine Zeitung',
+        'Westdeutsche Allgemeine Zeitung online',
+      ],
     },
   },
   'www.wiwo.de': {
@@ -1814,12 +1817,12 @@ const sites: Sites = {
         url: 'https://www.otz.de/sport/science-city-jena/article411265264/der-beste-verein-in-jena-praktikantin-clara-gibt-einblicke-zum-alltag-bei-science-city.html',
         selectors: {
           query:
-            'beste Verein in Jena Praktikantin Clara gibt Einblicke zum Alltag bei Science City',
+            'Der beste Verein in Jena Praktikantin Clara gibt Einblicke zum Alltag bei Science City',
         },
       },
     ],
     selectors: {
-      query: makeQueryFunc('article h2', false, START_SLICE, END_SLICE, true),
+      query: makeQueryFunc('article h2', false, 0, END_SLICE, true),
       date: 'time',
       paywall: '#paywall-container',
       main: '.article-body',
@@ -2543,7 +2546,7 @@ const sites: Sites = {
       },
     ],
     selectors: {
-      query: makeQueryFunc('[data-testid="articleHeader-title"]', false),
+      query: makeQueryFunc('[data-testid="articleHeader-title"]', false, 0),
       date: '.storylineIntro__date time',
       paywall: '.paywall__paywallContainer',
       main: '.storyPage__mainContent',

@@ -123,6 +123,24 @@ function restore() {
 
       optionsContainer.appendChild(label)
       optionsContainer.appendChild(input)
+
+      if (option.suggestions) {
+        const datalist = document.createElement('datalist')
+        datalist.id = input.id + '.suggestions'
+        const libraryList = document.createElement('ul')
+        option.suggestions.forEach(({ city, name }) => {
+          const suggestion = document.createElement('option')
+          suggestion.value = name
+          suggestion.label = city
+          datalist.appendChild(suggestion)
+          const library = document.createElement('li')
+          library.innerText = name.includes(city) ? name : `${city}: ${name}`
+          libraryList.appendChild(library)
+        })
+        input.setAttribute('list', datalist.id)
+        optionsContainer.appendChild(datalist)
+        listItem.appendChild(libraryList)
+      }
     }
     providerOptions.appendChild(optionsContainer)
   }

@@ -1,3 +1,4 @@
+import hessenLibraries from './hessen.js'
 import {
   Actions,
   DefaultProvider,
@@ -833,7 +834,12 @@ const providers: Providers = {
       ],
     ],
     options: [
-      { id: 'city', display: 'Stadt deiner Bibliothek:', type: 'text' },
+      {
+        id: 'city',
+        display: 'Deine Bibliothek (Ort eintippen und auswählen):',
+        type: 'text',
+        suggestions: hessenLibraries,
+      },
       { id: 'username', display: 'Ausweisnummer:', type: 'text' },
       { id: 'password', display: 'Passwort:', type: 'password' },
     ],

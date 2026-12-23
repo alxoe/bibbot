@@ -19,10 +19,6 @@ const SKIP_REASON: Record<string, string> = {
   'freizeit.at': 'freizeit.at redirects to kurier.at (brand merger)',
   'www.nwzonline.de':
     'nwzonline.de serves an automated-access block page (BypassBlock)',
-  'www.stuttgarter-nachrichten.de':
-    'example article dead: "Der Inhalt konnte nicht gefunden werden"',
-  'www.stuttgarter-zeitung.de':
-    'article body no longer in the DOM behind the paywall (verified 2026-12-20)',
 }
 
 const siteTests = []

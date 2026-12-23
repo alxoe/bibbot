@@ -312,6 +312,8 @@ export type ProviderOptions = {
   id: ProviderField
   display: string
   type: 'text' | 'password'
+  // Vorschläge für das Textfeld, der Ort dient nur zum Suchen
+  suggestions?: { city: string; name: string }[]
 }
 
 export type ProviderSourceParams = {
