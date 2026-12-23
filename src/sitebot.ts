@@ -7,11 +7,14 @@ import {
   INIT_MESSAGE,
   LOG_NAME,
   PORT_NAME,
+  PROJECT_URL,
   STATUS_MESSAGE,
   SUCCESS_MESSAGE,
 } from './const.js'
 import {
+  ATTENTION_ID,
   BOT_ID,
+  DUPLICATE_ID,
   FAILED_HTML,
   LOADER_HTML,
   LOADER_ID,
@@ -128,11 +131,13 @@ class SiteBot implements SiteBotInterface {
 
   showLoading() {
     this.container.innerHTML = LOADER_HTML
+    window.setTimeout(() => this.checkForSecondBot(), 3000)
   }
 
   hideLoading() {
     const loader: HTMLElement = this.shadow.querySelector(`#${LOADER_ID}`)
     loader.style.display = 'none'
+    this.shadow.querySelector<HTMLElement>(`#${ATTENTION_ID}`).hidden = true
   }
 
   hideBot() {
@@ -143,20 +148,47 @@ class SiteBot implements SiteBotInterface {
   showUpdate(text) {
     const message: HTMLElement = this.shadow.querySelector(`#${MESSAGE_ID}`)
     message.innerText = text
+    // Es geht weiter, ein Hinweis auf den Tab ist damit erledigt
+    this.shadow.querySelector<HTMLElement>(`#${LOADER_ID}`).style.display = ''
+    this.shadow.querySelector<HTMLElement>(`#${ATTENTION_ID}`).hidden = true
   }
 
-  showInteractionRequired() {
+  showInteractionRequired(hint?: string) {
     this.hideLoading()
-    const btnId = 'bibbot-goto'
-    const html = `<button id="${btnId}">Bitte gehen Sie zum geöffneten Tab.</button>`
-    this.shadow.querySelector(`#${MESSAGE_ID}`).innerHTML = html
-    this.shadow.querySelector(`#${btnId}`).addEventListener('click', (e) => {
+    this.shadow.querySelector(`#${MESSAGE_ID}`).textContent = ''
+    const attention: HTMLElement = this.shadow.querySelector(`#${ATTENTION_ID}`)
+    const title = document.createElement('strong')
+    title.textContent = 'Bitte einmal in den geöffneten Tab wechseln'
+    const text = document.createElement('span')
+    text.textContent =
+      hint ||
+      'Dort ist eine Eingabe nötig, danach geht es hier von allein weiter.'
+    const button = document.createElement('button')
+    button.textContent = 'Zum geöffneten Tab'
+    button.addEventListener('click', (e) => {
       e.preventDefault()
       const message: GoToTabMessage = {
         type: GOTOTAB_MESSAGE,
       }
       this.postMessage(message)
     })
+    attention.replaceChildren(title, text, button)
+    attention.hidden = false
+  }
+
+  // Zwei aktive BibBot-Erweiterungen (z. B. Original und Fork) suchen den
+  // Artikel doppelt und kommen sich in die Quere
+  checkForSecondBot() {
+    const bots = Array.from(this.root.querySelectorAll('div')).filter((el) =>
+      el.shadowRoot?.querySelector(`#${BOT_ID}`),
+    )
+    if (bots.length < 2) {
+      return
+    }
+    const warning: HTMLElement = this.shadow.querySelector(`#${DUPLICATE_ID}`)
+    warning.textContent =
+      'Es sind zwei BibBot-Erweiterungen aktiv. Bitte in der Erweiterungsverwaltung des Browsers eine davon ausschalten.'
+    warning.hidden = false
   }
 
   connectPort() {
@@ -184,7 +216,7 @@ class SiteBot implements SiteBotInterface {
     }
     if (event.type === STATUS_MESSAGE) {
       if (event.action === 'interaction_required') {
-        this.showInteractionRequired()
+        this.showInteractionRequired(event.message)
       } else if (event.message) {
         this.showUpdate(event.message)
       }
@@ -213,6 +245,16 @@ class SiteBot implements SiteBotInterface {
       reasonEl.textContent = message
       messageEl.prepend(reasonEl)
     }
+    const report = document.createElement('a')
+    report.href = `${PROJECT_URL}/issues/new?${new URLSearchParams({
+      template: 'fehler.yml',
+      zeitung: this.domain || '',
+      version: browser.runtime.getManifest().version,
+    })}`
+    report.target = '_blank'
+    report.rel = 'noopener'
+    report.textContent = 'Problem auf GitHub melden'
+    messageEl.append(report)
     this.showPaywall()
   }
 

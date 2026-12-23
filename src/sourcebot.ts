@@ -14,6 +14,9 @@ import {
 } from './types.js'
 import { interpolate } from './utils.js'
 
+// Danach wird auf den geöffneten Tab hingewiesen
+const WAIT_HINT_DELAY = 20 * 1000
+
 enum PHASE {
   LOGIN = 'login',
   SEARCH = 'search',
@@ -34,6 +37,7 @@ class SourceBot {
   tabId: number
   tabRunner: TabRunner
   done: boolean
+  waitHint?: ReturnType<typeof setTimeout>
 
   constructor(
     sourceId,
@@ -70,6 +74,7 @@ class SourceBot {
     })
 
     this.onTabUpdated = this.onTabUpdated.bind(this)
+    this.onTabRemoved = this.onTabRemoved.bind(this)
     this.done = false
   }
 
@@ -83,6 +88,17 @@ class SourceBot {
   }
 
   async run() {
+    const neverSaved = this.provider.options.some(
+      ({ id }) =>
+        (id === 'username' || id === 'password') &&
+        this.userData[`${this.providerId}.options.${id}`] === undefined,
+    )
+    if (neverSaved) {
+      this.fail(
+        'Es sind noch keine Zugangsdaten gespeichert. Bitte in den BibBot-Einstellungen eintragen und auf „Speichern“ klicken (BibBot-Symbol im Browser, dann „Einstellungen“).',
+      )
+      return
+    }
     if (
       (this.sourceId === 'genios.de' || this.sourceId === 'old.genios.de') &&
       !isSearchableQuery(this.articleInfo?.query)
@@ -101,10 +117,34 @@ class SourceBot {
     console.log('tab created', tab.id)
     this.tabRunner = new TabRunner(tab.id, this.userData, this.articleInfo)
     browser.tabs.onUpdated.addListener(this.onTabUpdated)
+    browser.tabs.onRemoved.addListener(this.onTabRemoved)
+    this.startWaitHint()
+  }
+
+  // Verlangt die Bibliothek oder Genios eine Eingabe von Hand, passiert im
+  // Tab nichts mehr. Das soll man auf der Zeitungsseite merken.
+  startWaitHint() {
+    clearTimeout(this.waitHint)
+    this.waitHint = setTimeout(() => {
+      this.callback({
+        type: STATUS_MESSAGE,
+        action: 'interaction_required',
+        message:
+          'Das dauert länger als üblich. Vielleicht wartet die Bibliothek oder Genios auf eine Eingabe, zum Beispiel eine Anmeldung. Bitte im geöffneten Tab nachsehen. Geht es danach hier nicht weiter, diese Seite neu laden.',
+      })
+    }, WAIT_HINT_DELAY)
+  }
+
+  onTabRemoved(tabId) {
+    if (tabId === this.tabId && !this.done) {
+      this.fail('Der Tab der Pressedatenbank wurde geschlossen.')
+    }
   }
 
   cleanUp() {
+    clearTimeout(this.waitHint)
     browser.tabs.onUpdated.removeListener(this.onTabUpdated)
+    browser.tabs.onRemoved.removeListener(this.onTabRemoved)
   }
 
   onTabUpdated(tabId, changeInfo) {
@@ -117,6 +157,7 @@ class SourceBot {
     }
     if (changeInfo.status === 'complete') {
       console.log('tab load complete', tabId)
+      this.startWaitHint()
       this.runNextSourceStep()
     }
   }
@@ -200,7 +241,9 @@ class SourceBot {
       }
       if (typeof result === 'function') {
         if (!result(this)) {
-          this.cleanUp()
+          // Weiter zusehen: Nach der Eingabe lädt der Tab neu und derselbe
+          // Schritt läuft noch einmal
+          clearTimeout(this.waitHint)
           return
         }
       }
@@ -229,8 +272,8 @@ class SourceBot {
   }
 
   finalize(result: string) {
-    this.done = true
     if (result.length > 0) {
+      this.done = true
       this.callback({
         type: SUCCESS_MESSAGE,
         content: result,
@@ -239,12 +282,14 @@ class SourceBot {
       browser.tabs.remove(this.tabId)
       this.cleanUp()
     } else {
-      this.fail('failed to find content')
+      this.fail('Bei Genios wurde kein Artikeltext gefunden.')
     }
   }
 
   fail(message) {
-    console.error(message)
+    this.done = true
+    // Kein Programmfehler, sonst füllt sich die Fehlerliste von Chrome
+    console.log(message)
     this.callback({
       type: FAILED_MESSAGE,
       message,

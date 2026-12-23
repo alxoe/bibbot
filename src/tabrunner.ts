@@ -236,6 +236,7 @@ class TabRunner {
             sourceBot.callback({
               type: STATUS_MESSAGE,
               action: 'interaction_required',
+              message: action.hint,
             })
             return false
           }

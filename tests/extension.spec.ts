@@ -32,7 +32,7 @@ test('content script', async ({ page, context }) => {
       pages.map((p) => p.url()),
     )
     newPage = pages.find(
-      (p) => p.url().indexOf('https://www.voebb.de/oidcp/authorize') !== -1,
+      (p) => /ebibliotheken-hessen\.de|bib-hessen\.genios\.de/.test(p.url()),
     )
     if (newPage !== undefined) {
       break

@@ -122,6 +122,7 @@ export type ProviderStorageOptions = {
 export interface BibbotOptions {
   provider: string
   keepStats: boolean
+  checkUpdates?: boolean
   providerOptions: ProviderStorageOptions
   saveArticle: string | null
   disabledSites: string[]
@@ -152,7 +153,7 @@ export type GoToTabMessage = {
 
 export type StatusMessage = {
   type: 'status'
-  message: string
+  message?: string
   action?: 'interaction_required'
 }
 
@@ -227,6 +228,8 @@ export type FailOnMissingAction = {
 }
 export type CaptchaAction = {
   captcha: string
+  hint?: string
+  skipToNext?: boolean
 }
 export type EventAction = {
   event: {

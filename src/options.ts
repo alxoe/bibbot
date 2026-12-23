@@ -4,10 +4,12 @@ import { storageDefaults } from './const.js'
 import providers from './providers.js'
 import sites from './sites.js'
 import { StorageItems } from './types.js'
+import { checkVersion } from './version.js'
 
 type InputOptions = {
   provider?: HTMLInputElement
   keepStats?: HTMLInputElement
+  checkUpdates?: HTMLInputElement
   saveArticle?: HTMLInputElement
   disableSites?: HTMLSelectElement
 }
@@ -27,7 +29,13 @@ function showOptions() {
 
 function getInputs() {
   const inputs: InputOptions = {}
-  ;['provider', 'keepStats', 'saveArticle', 'disableSites'].forEach((id) => {
+  ;[
+    'provider',
+    'keepStats',
+    'checkUpdates',
+    'saveArticle',
+    'disableSites',
+  ].forEach((id) => {
     inputs[id] = <HTMLInputElement | HTMLSelectElement>(
       document.getElementById(id)
     )
@@ -40,6 +48,7 @@ function restore() {
     const inputs = getInputs()
     inputs.provider.value = items.provider
     inputs.keepStats.checked = items.keepStats
+    inputs.checkUpdates.checked = items.checkUpdates
     inputs.saveArticle.value = items.saveArticle || ''
 
     if (items.providerOptions) {
@@ -146,10 +155,15 @@ function restore() {
   }
 
   Array.from(
-    document.querySelector('form').querySelectorAll('input, select'),
+    document.querySelectorAll('form input, form select, #checkUpdates'),
   ).forEach((el) => {
     el.addEventListener('change', () => save())
-    el.addEventListener('keyup', () => save())
+    // Beim Tippen warten: Der Browser erlaubt nur wenige Schreibvorgänge
+    let typing: ReturnType<typeof setTimeout> | undefined
+    el.addEventListener('keyup', () => {
+      clearTimeout(typing)
+      typing = setTimeout(() => save(), 500)
+    })
   })
 
   window
@@ -170,7 +184,25 @@ function restore() {
   checkPermissions()
 }
 
-function save() {
+function showSaveStatus(text: string, error = false) {
+  const status = document.getElementById('save-status')
+  status.innerText = text
+  status.classList.toggle('error', error)
+}
+
+function getMissingFields(): string[] {
+  const providerKey = getInputs().provider.value
+  return Object.values(providers[providerKey].options)
+    .filter(
+      ({ id }) =>
+        !(<HTMLInputElement>(
+          document.getElementById(`${providerKey}.options.${id}`)
+        )).value.trim(),
+    )
+    .map(({ display }) => display.replace(/( \(.*\))?:?$/, ''))
+}
+
+async function save(): Promise<boolean> {
   const providerOptions = {}
   for (const providerKey in providers) {
     const provider = providers[providerKey]
@@ -190,6 +222,7 @@ function save() {
   )
   const values: StorageItems = {
     keepStats: inputs.keepStats.checked,
+    checkUpdates: inputs.checkUpdates.checked,
     provider,
     providerOptions,
     saveArticle: inputs.saveArticle.value,
@@ -199,9 +232,19 @@ function save() {
     values.stats = {}
   }
 
-  browser.storage.sync.set(values)
-  requestPermissions(providers[provider].permissions)
-  console.log('saved!')
+  // Zuerst anfragen: Firefox erlaubt das nur direkt nach einem Klick
+  requestPermissions(providers[provider].permissions).catch((e) =>
+    console.log('Permissions not requested', e),
+  )
+  try {
+    await browser.storage.sync.set(values)
+  } catch (e) {
+    console.error(e)
+    showSaveStatus('Speichern hat nicht geklappt, bitte noch einmal.', true)
+    return false
+  }
+  showSaveStatus('Gespeichert ✓')
+  return true
 }
 
 async function getPermissions(
@@ -259,22 +302,40 @@ async function requestPermissions(providerPermissions) {
   if (!providerPermissions) {
     return
   }
-  const neededPermissions = await getNeededPermissions(providerPermissions)
-  if (neededPermissions.length > 0) {
-    const granted = await browser.permissions.request({
-      origins: neededPermissions,
-    })
-    console.log('Permissions granted?', granted)
-    await getPermissions(true)
-    await checkPermissions()
-    return true
+  // Schon erteilte Berechtigungen fragt der Browser nicht noch einmal ab
+  const granted = await browser.permissions.request({
+    origins: providerPermissions,
+  })
+  console.log('Permissions granted?', granted)
+  await getPermissions(true)
+  await checkPermissions()
+  return granted
+}
+
+async function showVersion(force = false) {
+  const { current, latest, updateAvailable, failed } = await checkVersion(force)
+  document.getElementById('installed-version').innerText = current
+  document.getElementById('latest-version').innerText = latest
+  document.getElementById('update-notice').hidden = !updateAvailable
+  let status = ''
+  if (failed) {
+    status = 'Die Prüfung bei GitHub hat nicht geklappt.'
+  } else if (updateAvailable) {
+    status = `Version ${latest} ist verfügbar.`
+  } else if (force) {
+    status = 'Das ist die neueste Version ✓'
   }
-  return Promise.resolve(false)
+  document.getElementById('version-status').innerText = status
 }
 
 document.querySelector('form').addEventListener('submit', (e) => {
   e.preventDefault()
-  save()
+  save().then((saved) => {
+    const missing = getMissingFields()
+    if (saved && missing.length > 0) {
+      showSaveStatus(`Gespeichert ✓ Noch leer: ${missing.join(', ')}`)
+    }
+  })
 })
 
 document.getElementById('provider').addEventListener('change', showOptions)
@@ -284,3 +345,7 @@ document.getElementById('version').innerText =
 document
   .getElementById('refresh-permissions-button')
   .addEventListener('click', requestNeededPermissions)
+document
+  .getElementById('check-version')
+  .addEventListener('click', () => showVersion(true))
+showVersion().catch(console.error)

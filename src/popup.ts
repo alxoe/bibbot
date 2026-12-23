@@ -1,9 +1,18 @@
 import * as browser from 'webextension-polyfill'
 
+import { checkVersion } from './version.js'
+
 document.querySelector('#settings').addEventListener('click', () => {
   browser.runtime.openOptionsPage()
   console.log('open options page')
 })
+
+checkVersion()
+  .then(({ latest, updateAvailable }) => {
+    document.querySelector('#latest').textContent = latest
+    document.querySelector<HTMLElement>('#update').hidden = !updateAvailable
+  })
+  .catch(console.error)
 
 const defaults = {
   keepStats: true,
@@ -24,7 +33,7 @@ browser.storage.sync.get(defaults).then(function (items) {
   }
   if (count > 0) {
     const stats: HTMLElement = document.querySelector('#stats')
-    stats.style.display = 'block'
+    stats.hidden = false
     document.body.appendChild(ul)
   }
 })

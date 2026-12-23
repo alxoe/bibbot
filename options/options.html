@@ -6,6 +6,7 @@
     <title>BibBot - Einstellungen</title>
     <link rel="icon" href="../icons/bibbot.svg">
     <link rel="stylesheet" href="../assets/mvp.css">
+    <link rel="stylesheet" href="options.css">
   </head>
   <body>
     <header>
@@ -19,6 +20,11 @@
       </p>
     </header>
     <main>
+      <p id="update-notice" hidden>
+        <strong>Neue Version <span id="latest-version"></span> verfügbar.</strong>
+        Die Erweiterung aktualisiert sich nicht von allein.
+        <a href="https://github.com/currywurst84/bibbot-hessen#updates" target="_blank" rel="noopener">So spielen Sie die neue Version ein</a>
+      </p>
       <section>
         <div>
           <details id="setup">
@@ -80,7 +86,11 @@
         </select>
         <h3>Bibliotheks-Optionen</h3>
         <div id="provider-options"></div>
-        <div id="refresh-permissions" hidden style="position: fixed; bottom: 5px; right: 5px;">
+        <div id="save-row">
+          <button type="submit" id="save-button">Speichern</button>
+          <span id="save-status" role="status"></span>
+        </div>
+        <div id="refresh-permissions" hidden>
           <button type="button" id="refresh-permissions-button">
             Berechtigungen aktualisieren
           </button>
@@ -129,6 +139,29 @@
         </small>  
 
       </form>
+      <section>
+        <div>
+          <h3>Version und Rückmeldung</h3>
+          <p>
+            Installiert ist Version <span id="installed-version"></span>.
+            <span id="version-status" role="status"></span>
+          </p>
+          <p>
+            <button type="button" id="check-version">Nach neuer Version suchen</button>
+          </p>
+          <label>
+            <input type="checkbox" id="checkUpdates">
+            Einmal am Tag bei GitHub nach einer neuen Version sehen
+          </label>
+          <ul>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=fehler.yml" target="_blank" rel="noopener">Problem melden</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=bibliothek.yml" target="_blank" rel="noopener">Sagen, ob es mit Ihrer Bibliothek klappt</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/issues/new?template=zeitung.yml" target="_blank" rel="noopener">Zeitung vorschlagen</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen/discussions" target="_blank" rel="noopener">Fragen und Ideen</a></li>
+            <li><a href="https://github.com/currywurst84/bibbot-hessen" target="_blank" rel="noopener">Projektseite mit Anleitung und Downloads</a></li>
+          </ul>
+        </div>
+      </section>
       <p>
         <strong>Kurz gucken, ob es funktioniert?</strong>
       </p>
