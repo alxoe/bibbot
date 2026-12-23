@@ -765,10 +765,7 @@ const selectEbibusLibrary = (userData) => {
       .replace(/[\u0300-\u036f]/g, '')
       .trim()
   const wanted = normalize(
-    Object.keys(userData)
-      .filter((key) => key.endsWith('.options.city'))
-      .map((key) => userData[key])
-      .find((value) => !!value)
+    userData['login.ebibliotheken-hessen.de.options.city'],
   )
   if (!wanted) {
     return false
@@ -777,19 +774,22 @@ const selectEbibusLibrary = (userData) => {
   if (!select) {
     return false
   }
-  const option = Array.from(select.options).find((o) => {
-    if (o.value === wanted) {
-      return true
-    }
-    const city = normalize(o.dataset.city)
-    const label = normalize(o.text)
-    return (
-      city === wanted ||
-      label === wanted ||
-      city.includes(wanted) ||
-      label.includes(wanted)
-    )
-  })
+  const label = (o: HTMLOptionElement) => normalize(o.text)
+  const city = (o: HTMLOptionElement) => normalize(o.dataset.city)
+  // Genaue Treffer gehen vor Teiltreffern
+  const matches = [
+    (o: HTMLOptionElement) => o.value === wanted || label(o) === wanted,
+    (o: HTMLOptionElement) => city(o) === wanted,
+    (o: HTMLOptionElement) =>
+      city(o).includes(wanted) || label(o).includes(wanted),
+  ]
+    .map((test) => Array.from(select.options).filter((o) => o.value && test(o)))
+    .find((found) => found.length > 0)
+  // Mehrere Bibliotheken in einer Stadt: die zentrale Stadtbibliothek vorziehen
+  const option =
+    matches &&
+    (matches.find((o) => /stadtbibliothek|stadtbuch/.test(label(o))) ||
+      matches[0])
   if (!option) {
     return false
   }
