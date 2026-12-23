@@ -1480,46 +1480,71 @@ const sites: Sites = {
     testSetup: getConsentCdnSetup({ pageChanges: false }),
     examples: [
       {
-        url: 'https://www.stuttgarter-zeitung.de/inhalt.probleme-bei-der-abrechnung-warum-ein-stuttgarter-impfarzt-schlaflose-naechte-hatte.98bea27d-f195-4bda-899b-8221d3d7f901.html?reduced=true',
+        url: 'https://www.stuttgarter-zeitung.de/lokales/leonberg/anschlag-auf-israelladen-in-korntal-muenchingen-hagel-wir-sind-hier-mit-viel-glueck-einer-katastrophe-entkommen-79879298.html',
         selectors: {
           query:
-            '"Schlaflose Nächte hat Christian Schweninger hinter sich die vergangenen zweieinhalb Monate seien „heftig“"',
+            'Innenminister Hagel „Wir sind hier mit viel Glück einer Katastrophe entkommen“',
         },
       },
     ],
     selectors: {
-      query: makeQueryFunc('.article-body > p'),
-      date: 'span[itemprop="datePublished"]',
-      paywall: '.mod-paywall',
-      main: '.article-body > p',
+      query: makeQueryFunc(
+        'article h1 span.u-article-header__headline',
+        false,
+        0,
+      ),
+      headline: 'article h1 span.u-article-header__headline',
+      teaser: 'article section.u-article-header > div.fs-4',
+      date: 'article span.u-article-header__time',
+      paywall: '.u-paywall',
+      main: ['article figure', 'article section.u-article-header'],
     },
+    insertAfterMain: true,
+    waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STZ',
-      sourceNames: ['Stuttgarter Zeitung'],
+      dbShortcut: 'STZ,STZO,STN,STNO',
+      sourceNames: [
+        'Stuttgarter Zeitung',
+        'Stuttgarter Zeitung online',
+        'Stuttgarter Nachrichten',
+        'Stuttgarter Nachrichten online',
+      ],
     },
   },
   'www.stuttgarter-nachrichten.de': {
     testSetup: getConsentCdnSetup({ pageChanges: false }),
     examples: [
       {
-        url: 'https://www.stuttgarter-nachrichten.de/inhalt.e-mobilitaet-in-stuttgart-zahl-privater-e-ladestellen-waechst-deutlich.a3a5609d-b274-4ac3-a2b1-2558da9a1d69.html?reduced=true',
+        url: 'https://www.stuttgarter-nachrichten.de/lokales/stuttgart/weihnachtssingen-auf-der-waldau-dieses-mal-singt-auch-der-g-block-im-gazi-stadion-mit-79880641.html',
         selectors: {
-          query:
-            '"8400 E-Autos sind in Stuttgart zugelassen Dazu kommen noch mehr als 22 000 Plug-in-Hybride"',
+          query: 'Dieses Mal singt auch der G-Block im Gazi-Stadion mit',
         },
       },
     ],
     selectors: {
-      query: makeQueryFunc('.article-body > p'),
-      date: 'span[itemprop="datePublished"]',
-      paywall: '.mod-paywall',
-      main: '.article-body > p',
+      query: makeQueryFunc(
+        'article h1 span.u-article-header__headline',
+        false,
+        0,
+      ),
+      headline: 'article h1 span.u-article-header__headline',
+      teaser: 'article section.u-article-header > div.fs-4',
+      date: 'article span.u-article-header__time',
+      paywall: '.u-paywall',
+      main: ['article figure', 'article section.u-article-header'],
     },
+    insertAfterMain: true,
+    waitOnLoad: 1000,
     source: 'genios.de',
     sourceParams: {
-      dbShortcut: 'STN',
-      sourceNames: ['Stuttgarter Nachrichten'],
+      dbShortcut: 'STZ,STZO,STN,STNO',
+      sourceNames: [
+        'Stuttgarter Zeitung',
+        'Stuttgarter Zeitung online',
+        'Stuttgarter Nachrichten',
+        'Stuttgarter Nachrichten online',
+      ],
     },
   },
   'www.ostsee-zeitung.de': {
